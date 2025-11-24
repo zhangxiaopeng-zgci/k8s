@@ -189,6 +189,7 @@
       - telnet
       - bash-completion
     state: present
+  ignore_errors: yes
   tags: install_app
 
 - name: "Install base application"

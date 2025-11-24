@@ -1,24 +1,54 @@
-# 本组内填写etcd服务器及主机名(会校验是否以横杠分割),集群节点名称会截取主机名以横杠分割后两段
+# Kubernetes 集群节点配置
+# 网络: 静态 IP, 10.100.6.0/24
+# 当前架构: 1 master + 4 worker nodes
+# 未来扩展: 3 master + N worker nodes
+
+# ============================================================
+# 全局变量配置
+# ============================================================
+# 重要提示:
+# 1. ansible_python_interpreter 必须显式指定，避免版本变化警告
+# 2. 添加新节点时，确保所有节点都可以从控制节点 SSH 免密访问
+# 3. GPU 节点必须标记 gpu=true，用于自动部署 nvidia-device-plugin
+# ============================================================
+[all:vars]
+ansible_python_interpreter=/usr/bin/python3
+
+# ETCD 集群 (生产环境建议3节点，初期与master共部署)
 [etcd]
-10.43.75.201 hostname=etcd-001
-10.43.75.202 hostname=etcd-002
-10.43.75.203 hostname=etcd-003
+10.100.6.201 hostname=k8s-master01
+# 扩展到3 master时取消注释:
+# 10.100.6.202 hostname=k8s-master02
+# 10.100.6.203 hostname=k8s-master03
 
-# 使用云负载均衡时，可以注释以下haproxy内容
+# HAProxy + Keepalived (单master时不需要，扩展到3 master时启用)
 [haproxy]
-10.43.75.198 hostname=haproxy-001 type=MASTER priority=100
-10.43.75.199 hostname=haproxy-002 type=BACKUP priority=90
+# 扩展到3 master时取消注释:
+# 10.100.6.201 hostname=k8s-master01 type=MASTER priority=100
+# 10.100.6.202 hostname=k8s-master02 type=BACKUP priority=90
+# 10.100.6.203 hostname=k8s-master03 type=BACKUP priority=80
 
-# 本组内填写master服务器及主机名(会校验是否以横杠分割),集群节点名称会截取主机名以横杠分割后两段
+# Master 节点
 [master]
-10.43.75.210 hostname=master-001
-10.43.75.211 hostname=master-002
-10.43.75.212 hostname=master-003
+10.100.6.201 hostname=k8s-master01
+# 扩展到3 master时取消注释:
+# 10.100.6.202 hostname=k8s-master02
+# 10.100.6.203 hostname=k8s-master03
 
-# 本组内填写worker服务器及主机名(会校验是否以横杠分割),集群节点名称会截取主机名以横杠分割后两段
-# 最后面添加gpu=true 表示节点为GPU节点，运行时会配置使用GPU并且添加nvidia.com/gpu=true标签
-# 启用GPU时，请先参考README自行在节点安装GPU驱动
+# ============================================================
+# Worker 节点
+# ============================================================
+# GPU 节点配置说明:
+# - gpu=true: 标记为 GPU 节点，将自动部署 nvidia-device-plugin
+# - 添加 GPU 节点前确保:
+#   1. 已在 BIOS 中禁用 Secure Boot
+#   2. 已安装 NVIDIA 驱动 (nvidia-smi 可用)
+#   3. 已安装 nvidia-container-toolkit
+#   4. containerd 配置了 nvidia 运行时
+# ============================================================
 [worker]
-10.43.75.220 hostname=worker-001 gpu=false
-10.43.75.221 hostname=worker-002 gpu=false
-10.43.75.222 hostname=worker-003 gpu=false
+10.100.6.211 hostname=k8s-node01 gpu=true
+10.100.6.212 hostname=k8s-node02 gpu=true
+10.100.6.213 hostname=k8s-node03 gpu=true
+10.100.6.214 hostname=k8s-node04 gpu=true
+# 未来扩展节点在此添加

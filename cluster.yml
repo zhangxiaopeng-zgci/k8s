@@ -12,6 +12,7 @@
 - name: "Generate Certs"
   hosts: localhost
   connection: local
+  become: no
   roles:
     - role: cert
       tags: cert

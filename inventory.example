@@ -1,0 +1,58 @@
+# Kubernetes 集群节点配置示例
+#
+# ⚠️ 这是一个模板文件，请复制为 inventory 并根据实际环境修改
+# 命令: cp inventory.example inventory
+#
+# 网络建议: 静态 IP 或 DHCP 预留
+# 当前架构: 1 master + N worker nodes
+# 未来扩展: 3 master + N worker nodes (高可用)
+
+# ============================================================
+# 全局变量配置
+# ============================================================
+# 重要提示:
+# 1. ansible_python_interpreter 必须显式指定，避免版本变化警告
+# 2. 添加新节点时，确保所有节点都可以从控制节点 SSH 免密访问
+# 3. GPU 节点必须标记 gpu=true，用于自动部署 nvidia-device-plugin
+# ============================================================
+[all:vars]
+ansible_python_interpreter=/usr/bin/python3
+
+# ETCD 集群 (生产环境建议3节点，初期与master共部署)
+[etcd]
+192.168.1.10 hostname=k8s-master01
+# 扩展到3 master时取消注释:
+# 192.168.1.11 hostname=k8s-master02
+# 192.168.1.12 hostname=k8s-master03
+
+# HAProxy + Keepalived (单master时不需要，扩展到3 master时启用)
+[haproxy]
+# 扩展到3 master时取消注释:
+# 192.168.1.10 hostname=k8s-master01 type=MASTER priority=100
+# 192.168.1.11 hostname=k8s-master02 type=BACKUP priority=90
+# 192.168.1.12 hostname=k8s-master03 type=BACKUP priority=80
+
+# Master 节点
+[master]
+192.168.1.10 hostname=k8s-master01
+# 扩展到3 master时取消注释:
+# 192.168.1.11 hostname=k8s-master02
+# 192.168.1.12 hostname=k8s-master03
+
+# ============================================================
+# Worker 节点
+# ============================================================
+# GPU 节点配置说明:
+# - gpu=true: 标记为 GPU 节点，将自动部署 nvidia-device-plugin
+# - 添加 GPU 节点前确保:
+#   1. 已在 BIOS 中禁用 Secure Boot
+#   2. 已安装 NVIDIA 驱动 (nvidia-smi 可用)
+#   3. 已安装 nvidia-container-toolkit
+#   4. containerd 配置了 nvidia 运行时
+# ============================================================
+[worker]
+192.168.1.21 hostname=k8s-node01 gpu=true
+192.168.1.22 hostname=k8s-node02 gpu=true
+192.168.1.23 hostname=k8s-node03 gpu=true
+# 未来扩展节点在此添加
+# 192.168.1.24 hostname=k8s-node04 gpu=false

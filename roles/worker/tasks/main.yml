@@ -177,6 +177,7 @@
   shell: "cat {{ cert.dir }}/token | grep -v '^#' | awk -F '.' '{print $1}'"
   register: token_id
   connection: local
+  become: no
   tags:
     - get_token_id
     - bootstrap_token
@@ -185,6 +186,7 @@
   shell: "cat {{ cert.dir }}/token | grep -v '^#' | awk -F '.' '{print $2}'"
   register: token_secret
   connection: local
+  become: no
   tags:
     - get_token_secret
     - bootstrap_token

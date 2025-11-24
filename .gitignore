@@ -11,3 +11,43 @@
 # Vscode files
 .vscode
 
+# Project instructions
+CLAUDE.md
+
+# Sensitive data and certificates
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+/k8s-certs/
+k8s-certs/
+
+# Offline packages and mirrors
+/k8s-mirrors/
+k8s-mirrors/
+/data/mirrors/
+
+# Ansible vault files
+vault.yml
+*vault*.yml
+
+# Backup files
+*.backup
+*.bak
+*~
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+.*.swp
+
+# Local environment overrides
+inventory.local
+group_vars/local.yml
+host_vars/
+
+# Application deployments (project-specific)
+apps/
